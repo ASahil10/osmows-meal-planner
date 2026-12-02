@@ -1,0 +1,90 @@
+import 'package:sqflite/sqflite.dart';
+import 'package:path/path.dart';
+
+class OsmowsDB {
+  static Database? _db;
+
+  // Opens the database or creates it on the first launch.
+  static Future<Database> getDatabase() async {
+    if (_db != null) {
+      return _db!;
+    }
+
+    String dbPath = join(await getDatabasesPath(), 'osmows.db');
+
+    _db = await openDatabase(
+      dbPath,
+      version: 1,
+      onCreate: createDatabase,
+    );
+
+    return _db!;
+  }
+
+  // Creates the tables and inserts the starting menu.
+  static Future<void> createDatabase(Database db, int version) async {
+    await db.execute('''
+      CREATE TABLE food_items (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        price REAL NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE order_plans (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        date TEXT NOT NULL,
+        budget REAL NOT NULL,
+        total REAL NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE order_items (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        order_id INTEGER NOT NULL,
+        name TEXT NOT NULL,
+        price REAL NOT NULL
+      )
+    ''');
+
+    await seedMenu(db);
+  }
+
+  // Adds the default food items when the database is created.
+  static Future<void> seedMenu(Database db) async {
+    List<Map<String, dynamic>> menu = [
+      {'name': 'Chicken on the Rocks', 'price': 12.99},
+      {'name': 'Chicken on the Stix', 'price': 12.99},
+      {'name': 'Beef on the Rocks', 'price': 14.49},
+      {'name': 'Beef on the Stix', 'price': 14.49},
+      {'name': 'Chicken Shawarma Wrap', 'price': 9.99},
+      {'name': 'Beef Shawarma Wrap', 'price': 10.99},
+      {'name': 'Falafel Wrap', 'price': 8.99},
+      {'name': 'Chicken Shawarma Salad', 'price': 13.49},
+      {'name': 'Falafel on the Rocks', 'price': 11.99},
+      {'name': 'Falafel on the Stix', 'price': 11.99},
+      {'name': 'Chicken Half and Half', 'price': 13.99},
+      {'name': 'Beef Half and Half', 'price': 15.49},
+      {'name': 'Greek Salad', 'price': 7.49},
+      {'name': 'Fattoush Salad', 'price': 7.99},
+      {'name': 'Fries', 'price': 4.49},
+      {'name': 'Rice', 'price': 4.49},
+      {'name': 'Hummus', 'price': 5.49},
+      {'name': 'Pita Bread', 'price': 1.99},
+      {'name': 'Soft Drink', 'price': 2.49},
+      {'name': 'Bottled Water', 'price': 1.99},
+    ];
+
+    for (var item in menu) {
+      await db.insert('food_items', item);
+    }
+  }
+
+  // Gets all food items from the menu table.
+  static Future<List<Map<String, dynamic>>> getMenu() async {
+    final db = await getDatabase();
+    return await db.query('food_items');
+  }
+}
