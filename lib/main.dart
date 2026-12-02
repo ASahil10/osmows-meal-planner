@@ -79,7 +79,6 @@ class _HomePageState extends State<HomePage> {
   }
 
   // Checks the budget before adding a food item.
-  // Checks the budget before adding a food item.
   void selectItem(Map<String, dynamic> item, bool selected) {
     double budget = double.tryParse(budgetController.text) ?? 0;
     double price = (item['price'] as num).toDouble();
@@ -106,6 +105,29 @@ class _HomePageState extends State<HomePage> {
         if (selectedItems.isEmpty) total = 0;
       });
     }
+  }
+
+  // Saves the current meal plan.
+  Future<void> saveOrder() async {
+    if (selectedItems.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Select some food first.')),
+      );
+      return;
+    }
+
+    await OsmowsDB.savePlan(
+      selectedDate.toString().split(' ')[0],
+      double.parse(budgetController.text),
+      total,
+      List.of(selectedItems),
+    );
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Meal plan saved!')),
+    );
   }
 
   @override
@@ -187,6 +209,12 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
           ),
+
+          ElevatedButton(
+            onPressed: saveOrder,
+            child: const Text('Save Meal Plan'),
+          ),
+          const SizedBox(height: 16),
         ],
       ),
     );

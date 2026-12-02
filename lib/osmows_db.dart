@@ -87,4 +87,26 @@ class OsmowsDB {
     final db = await getDatabase();
     return await db.query('food_items');
   }
+  // Saves the plan and its selected food items.
+  static Future<void> savePlan(
+      String date, double budget, double total,
+      List<Map<String, dynamic>> items) async {
+    final db = await getDatabase();
+
+    await db.transaction((txn) async {
+      int orderId = await txn.insert('order_plans', {
+        'date': date,
+        'budget': budget,
+        'total': total,
+      });
+
+      for (var item in items) {
+        await txn.insert('order_items', {
+          'order_id': orderId,
+          'name': item['name'],
+          'price': item['price'],
+        });
+      }
+    });
+  }
 }
