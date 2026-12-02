@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'osmows_db.dart';
 import 'saved_osmows_plans.dart';
+import 'osmows_menu.dart';
 
 void main() {
   runApp(const MyApp());
@@ -148,6 +149,26 @@ class _HomePageState extends State<HomePage> {
                   builder: (context) => const SavedPlans(),
                 ),
               );
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.restaurant_menu),
+            onPressed: () async {
+              await Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const OsmowsMenu(),
+                ),
+              );
+
+              if (!mounted) return;
+
+              setState(() {
+                selectedItems.clear();
+                total = 0;
+              });
+
+              loadMenu();
             },
           ),
         ],

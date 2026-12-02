@@ -134,4 +134,33 @@ class OsmowsDB {
       whereArgs: [id],
     );
   }
+  // Adds a new menu item.
+  static Future<void> addFood(String name, double price) async {
+    final db = await getDatabase();
+    await db.insert('food_items', {
+      'name': name,
+      'price': price,
+    });
+  }
+
+// Updates an existing menu item.
+  static Future<void> updateFood(int id, String name, double price) async {
+    final db = await getDatabase();
+    await db.update(
+      'food_items',
+      {'name': name, 'price': price},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+// Removes a menu item.
+  static Future<void> deleteFood(int id) async {
+    final db = await getDatabase();
+    await db.delete(
+      'food_items',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
 }
