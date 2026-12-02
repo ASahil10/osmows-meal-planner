@@ -163,4 +163,35 @@ class OsmowsDB {
       whereArgs: [id],
     );
   }
+  // Updates a saved meal plan.
+  static Future<void> updatePlan(
+      int id, String date, double budget, double total) async {
+    final db = await getDatabase();
+
+    await db.update(
+      'order_plans',
+      {'date': date, 'budget': budget, 'total': total},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+// Deletes a plan and its food items.
+  static Future<void> deletePlan(int id) async {
+    final db = await getDatabase();
+
+    await db.transaction((txn) async {
+      await txn.delete(
+        'order_items',
+        where: 'order_id = ?',
+        whereArgs: [id],
+      );
+
+      await txn.delete(
+        'order_plans',
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+    });
+  }
 }

@@ -83,6 +83,82 @@ class _SavedPlansState extends State<SavedPlans> {
     );
   }
 
+  // Changes the date and budget of a saved plan.
+  Future<void> editPlan(Map<String, dynamic> plan) async {
+    String budget = plan['budget'].toString();
+    DateTime date = DateTime.parse(plan['date']);
+
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Edit Meal Plan'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                initialValue: budget,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: const InputDecoration(labelText: 'Budget'),
+                onChanged: (value) => budget = value,
+              ),
+              ElevatedButton(
+                onPressed: () async {
+                  final picked = await showDatePicker(
+                    context: context,
+                    initialDate: date,
+                    firstDate: DateTime(2020),
+                    lastDate: DateTime(2100),
+                  );
+
+                  if (picked != null && context.mounted) {
+                    setDialogState(() {
+                      date = picked;
+                    });
+                  }
+                },
+                child: Text(date.toString().split(' ')[0]),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () {
+                final amount = double.tryParse(budget);
+
+                if (amount == null ||
+                    !amount.isFinite ||
+                    amount < plan['total']) {
+                  return;
+                }
+
+                Navigator.pop(context, true);
+              },
+              child: const Text('Save'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (saved != true || !mounted) return;
+
+    await OsmowsDB.updatePlan(
+      plan['id'],
+      date.toString().split(' ')[0],
+      double.parse(budget),
+      (plan['total'] as num).toDouble(),
+    );
+
+    loadPlans();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -119,8 +195,22 @@ class _SavedPlansState extends State<SavedPlans> {
                   subtitle: Text(
                     'Budget: \$${plan['budget'].toStringAsFixed(2)}',
                   ),
-                  trailing: Text(
-                    '\$${plan['total'].toStringAsFixed(2)}',
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text('\$${plan['total'].toStringAsFixed(2)}'),
+                      IconButton(
+                        icon: const Icon(Icons.edit),
+                        onPressed: () => editPlan(plan),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.delete),
+                        onPressed: () async {
+                          await OsmowsDB.deletePlan(plan['id']);
+                          loadPlans();
+                        },
+                      ),
+                    ],
                   ),
                   onTap: () => viewPlan(plan['id']),
                 );
