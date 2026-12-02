@@ -109,4 +109,29 @@ class OsmowsDB {
       }
     });
   }
+  // Gets all saved plans, newest date first.
+  static Future<List<Map<String, dynamic>>> getPlans() async {
+    final db = await getDatabase();
+    return db.query('order_plans', orderBy: 'date DESC');
+  }
+
+// Finds plans for a selected date.
+  static Future<List<Map<String, dynamic>>> searchPlans(String date) async {
+    final db = await getDatabase();
+    return db.query(
+      'order_plans',
+      where: 'date = ?',
+      whereArgs: [date],
+    );
+  }
+
+// Gets the food items in a saved plan.
+  static Future<List<Map<String, dynamic>>> getPlanItems(int id) async {
+    final db = await getDatabase();
+    return db.query(
+      'order_items',
+      where: 'order_id = ?',
+      whereArgs: [id],
+    );
+  }
 }

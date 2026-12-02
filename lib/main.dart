@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'osmows_db.dart';
+import 'saved_osmows_plans.dart';
 
 void main() {
   runApp(const MyApp());
@@ -137,6 +138,19 @@ class _HomePageState extends State<HomePage> {
         title: const Text("Osmow's Meal Planner"),
         backgroundColor: Colors.orange,
         foregroundColor: Colors.black,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.history),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const SavedPlans(),
+                ),
+              );
+            },
+          ),
+        ],
       ),
       body: Column(
         children: [
